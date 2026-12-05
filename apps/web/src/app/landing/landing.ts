@@ -13,7 +13,7 @@ const SOURCES = ['fda_refusal', 'import_alert', 'rasff', 'uk_bn', 'au_ifis'] as 
   imports: [RouterLink, LanguageSelect, LegalLinks],
   template: `
     <header class="flex items-center justify-between px-4 py-3 sm:px-6">
-      <span class="text-lg font-semibold text-slate-900">{{ i18n.t('web.app.name') }}</span>
+      <span class="flex items-center gap-2 text-lg font-semibold text-slate-900"><img src="brand/rejectlens-mark.svg" alt="" width="28" height="28" />{{ i18n.t('web.app.name') }}</span>
       <div class="flex items-center gap-4">
         <a routerLink="/pricing" class="text-sm text-sky-700 underline">{{ i18n.t('web.pricing.title') }}</a>
         <a routerLink="/login" class="text-sm text-sky-700 underline">{{ i18n.t('web.login.submit') }}</a>

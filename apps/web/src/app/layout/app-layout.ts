@@ -20,7 +20,7 @@ import { LanguageSelect } from './language-select';
   template: `
     <header class="border-b border-slate-200 bg-white">
       <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
-        <a routerLink="/" class="text-lg font-semibold text-slate-900">{{ i18n.t('web.app.name') }}</a>
+        <a routerLink="/" class="flex items-center gap-2 text-lg font-semibold text-slate-900"><img src="brand/rejectlens-mark.svg" alt="" width="28" height="28" />{{ i18n.t('web.app.name') }}</a>
         <!-- Below xl the links wrap onto a row of their own, so none is hidden off-screen. -->
         <nav class="order-last flex w-full flex-wrap gap-1 xl:order-none xl:w-auto" [attr.aria-label]="i18n.t('web.nav.label')">
           <a routerLink="/topics" routerLinkActive="bg-slate-100" class="rounded-md px-3 py-1.5 text-sm whitespace-nowrap text-slate-700 hover:bg-slate-100">
