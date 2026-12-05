@@ -12,7 +12,7 @@ import { LanguageSelect } from './language-select';
   providers: [FORM_FIELD_DEFAULTS],
   template: `
     <header class="flex items-center justify-between px-4 py-3 sm:px-6">
-      <a routerLink="/" class="text-lg font-semibold text-slate-900">{{ i18n.t('web.app.name') }}</a>
+      <a routerLink="/" class="flex items-center gap-2 text-lg font-semibold text-slate-900"><img src="brand/rejectlens-mark.svg" alt="" width="28" height="28" />{{ i18n.t('web.app.name') }}</a>
       <div class="flex items-center gap-4">
         <a routerLink="/pricing" class="text-sm text-sky-700 underline">{{ i18n.t('web.pricing.title') }}</a>
         <app-language-select />
