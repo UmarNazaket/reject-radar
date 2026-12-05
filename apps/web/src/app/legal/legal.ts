@@ -12,7 +12,7 @@ import { LEGAL_TEXT, type LegalPage } from './legal-text';
   imports: [RouterLink, Alert, LanguageSelect, LegalLinks],
   template: `
     <header class="flex items-center justify-between px-4 py-3 sm:px-6">
-      <a routerLink="/" class="text-lg font-semibold text-slate-900">{{ i18n.t('web.app.name') }}</a>
+      <a routerLink="/" class="flex items-center gap-2 text-lg font-semibold text-slate-900"><img src="brand/rejectlens-mark.svg" alt="" width="28" height="28" />{{ i18n.t('web.app.name') }}</a>
       <app-language-select />
     </header>
     <main class="mx-auto max-w-3xl px-4 pt-6 pb-16 sm:px-6">
