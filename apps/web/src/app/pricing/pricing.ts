@@ -6,13 +6,14 @@ import { I18n } from '../core/i18n';
 import { Session } from '../core/session';
 import { LanguageSelect } from '../layout/language-select';
 import { LegalLinks } from '../legal/legal-links';
+import { SUPPORT_EMAIL } from '../legal/legal-text';
 
 /** The public price list: every plan with its prices and limits (spec §10.1), from the same `PLANS` table as the API, so it pre-renders. */
 @Component({
   selector: 'app-pricing',
   imports: [RouterLink, LanguageSelect, LegalLinks],
   template: `
-    <header class="flex items-center justify-between px-4 py-3 sm:px-6">
+    <header class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
       <a routerLink="/" class="text-lg font-semibold text-slate-900">{{ i18n.t('web.app.name') }}</a>
       <app-language-select />
     </header>
@@ -37,7 +38,9 @@ import { LegalLinks } from '../legal/legal-links';
                 <li>{{ line }}</li>
               }
             </ul>
-            @if (p.monthlyPriceUsd !== null) {
+            @if (p.monthlyPriceUsd === null) {
+              <a [href]="'mailto:' + supportEmail" class="mt-4 text-sm text-sky-700 underline">{{ supportEmail }}</a>
+            } @else {
               <a [routerLink]="session.signedIn() ? '/settings/billing' : '/signup'" class="mt-4 text-sm text-sky-700 underline">
                 {{ i18n.t(session.signedIn() ? 'web.pricing.choose' : 'web.login.signup') }}
               </a>
@@ -53,6 +56,7 @@ export class Pricing {
   protected readonly i18n = inject(I18n);
   protected readonly session = inject(Session);
   protected readonly plans = PLAN_IDS.map((id) => PLANS[id]);
+  protected readonly supportEmail = SUPPORT_EMAIL;
 
   constructor() {
     // The page is public; a signed-in visitor is still offered their billing page.
