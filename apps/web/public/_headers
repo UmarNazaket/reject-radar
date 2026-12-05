@@ -5,3 +5,8 @@ https://rejectradar-staging.umarnazaket.com/*
 
 https://:project.pages.dev/*
   X-Robots-Tag: noindex
+
+# Pages turns the modulepreload tags into Early Hints Link headers, whose relative chunk paths resolve
+# against the page (/pricing/chunk-….js) rather than <base href="/">; drop them, the tags still preload.
+/*
+  ! Link
