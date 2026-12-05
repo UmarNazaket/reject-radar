@@ -1,6 +1,8 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { type ActivatedRouteSnapshot, provideRouter, type Route, Router, type RouterStateSnapshot, UrlTree } from '@angular/router';
 import { signedOut, signedOutMatch, staffOnly } from './guards';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { Session } from './session';
 
 /** A promise that never settles: the API asleep on Render's free tier, still starting. */
@@ -57,7 +59,7 @@ describe('signedOutMatch', () => {
     expect(await result).toBe(true);
     await flush();
     expect(session.load).toHaveBeenCalled();
-    expect(navigate).toHaveBeenCalledWith('/');
+    expect(navigate).toHaveBeenCalledWith('/', { onSameUrlNavigation: 'reload' });
   });
 
   it('stays put when the background check finds no session', async () => {
@@ -65,6 +67,34 @@ describe('signedOutMatch', () => {
     expect(await result).toBe(true);
     await flush();
     expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('really moves someone signed in after all from the landing page at `/` into the app', async () => {
+    @Component({ template: 'landing' })
+    class Landing {}
+    @Component({ template: 'app' })
+    class Home {}
+    // The API wakes after the landing page has shown, and loading the session sets the mark.
+    let marked = false;
+    let wake!: () => void;
+    const awake = new Promise<void>((resolve) => (wake = resolve));
+    const load = () => awake.then(() => ((marked = true), { user: { isPlatformAdmin: false } }));
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([
+          { path: '', canMatch: [signedOutMatch], component: Landing },
+          { path: '', component: Home },
+        ]),
+        { provide: Session, useValue: { load, mayBeSignedIn: () => marked } },
+      ],
+    });
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/');
+    expect(harness.routeNativeElement?.textContent).toBe('landing');
+    wake();
+    await flush();
+    harness.detectChanges();
+    expect(harness.routeNativeElement?.textContent).toBe('app');
   });
 });
 
@@ -89,7 +119,7 @@ describe('signedOut', () => {
     jest.spyOn(router, 'url', 'get').mockReturnValue('/login?next=%2Ffirms%2F12');
     expect(await result).toBe(true);
     await flush();
-    expect(navigate).toHaveBeenCalledWith('/');
+    expect(navigate).toHaveBeenCalledWith('/', { onSameUrlNavigation: 'reload' });
   });
 
   it('leaves someone alone who has already moved on to another page', async () => {
