@@ -89,7 +89,7 @@ GitHub Actions (scheduled)                        Browser
 - **Entity resolution:** records are linked to firms by FDA FEI number where one exists. Otherwise they're scored on name and address similarity within the same country. A score of at least 0.90 links automatically; 0.75–0.90 goes to a person for review. Firms can be merged and split, with an audit trail. The precision target for automatic links is at least 0.98, measured on 300 hand-labelled pairs.
 - **$0 setup:**
   - Neon free tier (1 GB, Postgres 18) with a small pool, so the database can sleep
-  - Render free web service for the API
+  - Render free web service for the API, kept awake from 02:00 to 19:59 UTC by `keep-awake.yml` so the first request of the day does not wait for it to start
   - Cloudflare Pages for the web app
   - free GitHub Actions minutes for the jobs
 
@@ -351,6 +351,7 @@ tools/
   backup.yml   the daily encrypted backup of the account tables
   promote.yml  moves release, which production deploys, forward
   smoke.yml    the smoke check of production or staging, on demand
+  keep-awake.yml  pings the production API every 5 minutes in the customers' day, so Render's free tier does not put it to sleep
   migrate.yml  applies pending migrations to the database the jobs use, on demand
   staff-admin.yml  makes a signed-up person a staff admin, on demand
   production-db.yml  migrates the production database and copies staging's reference data into it, once before launch
@@ -481,6 +482,7 @@ docker run --rm -e DATABASE_URL -v "${PWD}:/app:ro" -w /app node:24.15.0-bookwor
 | `backup.yml`       | 02:17 every day                                                     | `backup:app`, encrypted, kept 30 days                                                                                                                                                                                                                                                                                                                                                                      |
 | `maintenance.yml`  | 02:30 every day                                                     | `maintenance:purge`                                                                                                                                                                                                                                                                                                                                                                                        |
 | `digest.yml`       | 03:00 every day                                                     | `digest:send` (weekly digests on Mondays)                                                                                                                                                                                                                                                                                                                                                                  |
+| `keep-awake.yml`   | Every 5 minutes from 02:00 to 19:59                                 | `GET /v1/health` on the production API; outside these hours it may sleep, which keeps it inside Render's 750 free hours a month                                                                                                                                                                                                                                                                            |
 | `backfill.yml`     | On demand                                                           | One source with `--no-events`                                                                                                                                                                                                                                                                                                                                                                              |
 
 Each job first checks the database size, and only one job writes to the database at a time. Every scheduled sync workflow ends with `alerts:run`.
