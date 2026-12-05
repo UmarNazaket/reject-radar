@@ -13,7 +13,8 @@ const current = (session: Session) => session.load().catch(() => null);
 const checkLater = (session: Session, router: Router, url: string): true => {
   const path = (u: string) => u.split(/[?#]/)[0];
   void current(session).then((me) => {
-    if (me && path(router.url) === path(url)) void router.navigateByUrl('/');
+    // Reload, or a visitor already at `/` would stay on the landing page: the router ignores the same URL by default.
+    if (me && path(router.url) === path(url)) void router.navigateByUrl('/', { onSameUrlNavigation: 'reload' });
   });
   return true;
 };
