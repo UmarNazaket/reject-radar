@@ -7,6 +7,12 @@ import { apiUrl } from './api';
 import { I18n } from './i18n';
 
 /**
+ * Set on this browser while it has a session, so the public pages can skip asking the API when it is unset. The API can
+ * take up to a minute to answer after sleeping (Render's free tier), and the pages would stay blank for that long.
+ */
+const SIGNED_IN_KEY = 'rr_signed_in';
+
+/**
  * Who is signed in, loaded from `GET /v1/me`. The session itself lives in the API's HttpOnly cookies; this only mirrors
  * it for the screens. `undefined` until the first load finishes, `null` when signed out.
  */
@@ -22,6 +28,18 @@ export class Session {
   readonly org = computed(() => this.me()?.org ?? null);
   readonly role = computed<Role | null>(() => this.me()?.role ?? null);
   readonly signedIn = computed(() => !!this.me());
+
+  /**
+   * False when this browser has no session as far as it knows: never signed in, or signed out since. Only a hint; the
+   * API decides. When storage is blocked it says true, so the caller asks the API.
+   */
+  mayBeSignedIn(): boolean {
+    try {
+      return localStorage.getItem(SIGNED_IN_KEY) !== null;
+    } catch {
+      return true;
+    }
+  }
 
   /** Loads the session once; later calls share the first load. */
   load(): Promise<MeResponse | null> {
@@ -57,6 +75,7 @@ export class Session {
   clear(): void {
     this.me.set(null);
     this.loading = Promise.resolve(null);
+    this.mark(false);
   }
 
   /** Changes the language on screen and, when signed in, on the account, so emails follow. */
@@ -68,6 +87,7 @@ export class Session {
   private set(me: MeResponse): void {
     this.me.set(me);
     this.loading = Promise.resolve(me);
+    this.mark(true);
     if (me.user.locale !== this.i18n.locale()) void this.i18n.use(me.user.locale);
   }
 
@@ -79,11 +99,21 @@ export class Session {
     } catch (error) {
       if (error instanceof HttpErrorResponse && error.status === 401) {
         this.me.set(null);
+        this.mark(false);
         return null;
       }
       // The API could not answer: the next navigation asks again.
       this.loading = null;
       throw error;
+    }
+  }
+
+  private mark(signedIn: boolean): void {
+    try {
+      if (signedIn) localStorage.setItem(SIGNED_IN_KEY, '1');
+      else localStorage.removeItem(SIGNED_IN_KEY);
+    } catch {
+      // Storage blocked: mayBeSignedIn() then says true, and the API is asked every time.
     }
   }
 }
