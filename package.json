@@ -74,7 +74,7 @@
     "@playwright/test": "^1.37.0",
     "@schematics/angular": "~22.3.0",
     "@swc/helpers": "~0.5.18",
-    "@tailwindcss/postcss": "^4.3.3",
+    "@tailwindcss/postcss": "^4.3.5",
     "@types/cookie-parser": "^1.4.10",
     "@types/jest": "~30.0.0",
     "@types/node": "^24.19.4",
