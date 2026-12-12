@@ -92,3 +92,4 @@ testem.log
 # ── Generated test data ─────────────────────────────────────────────────────
 # CSVs written for tools/perf/p6.mjs hold real firm names.
 bulk-*.csv
+.neon
