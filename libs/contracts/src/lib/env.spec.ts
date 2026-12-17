@@ -118,7 +118,7 @@ describe('apiEnvSchema', () => {
     expect(errorFor({ MAIL_FROM: undefined }).message).toContain('MAIL_FROM');
   });
 
-  it.each(['RejectLens <alerts@rejectradar.umarnazaket.com>', 'alerts@rejectradar.umarnazaket.com'])(
+  it.each(['RejectLens <alerts@rejectlens.com>', 'alerts@rejectlens.com'])(
     'accepts MAIL_FROM %s',
     (MAIL_FROM) => {
       expect(parseEnv(apiEnvSchema, { ...valid, MAIL_FROM }).MAIL_FROM).toBe(MAIL_FROM);

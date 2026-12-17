@@ -26,7 +26,7 @@ jobs:
         run: |
           # A cold start can take a minute. A failure is a warning, not a failed run, so an outage does not send an email
           # every 5 minutes; the smoke check is the place to look into one.
-          if out=$(curl -sS --max-time 90 --retry 2 --retry-delay 10 -o /dev/null -w '%{http_code} in %{time_total}s' https://rejectlens-api.umarnazaket.com/v1/health); then
+          if out=$(curl -sS --max-time 90 --retry 2 --retry-delay 10 -o /dev/null -w '%{http_code} in %{time_total}s' https://api.rejectlens.com/v1/health); then
             echo "$out"
             case "$out" in 200*) ;; *) echo "::warning::The production API answered $out" ;; esac
           else
