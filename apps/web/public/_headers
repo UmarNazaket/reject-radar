@@ -1,6 +1,6 @@
 # Cloudflare Pages response headers. Keep staging and *.pages.dev out of search results;
-# the production host (rejectlens.umarnazaket.com) is not listed, so it stays indexable.
-https://rejectradar-staging.umarnazaket.com/*
+# the production host (rejectlens.com) is not listed, so it stays indexable.
+https://staging.rejectlens.com/*
   X-Robots-Tag: noindex
 
 https://:project.pages.dev/*
